@@ -1,0 +1,13 @@
+const assert = require("node:assert"), r = require("../srv/lib/rules");
+const m = { Description: "Steel bolt M8", StockQty: 50, ReorderPoint: 200, SafetyStock: 80, StockStatus: "Critical", UnitPrice: 0.5, BaseUnit: "KG", CoverageDays: 2.5, LeadTimeDays: 10, Supplier: "Baltic Steel OU" };
+const plants = [{ Plant: "1010" }, { Plant: "1020" }];
+const t = (n, f) => { f(); console.log("PASS", n); };
+t("T01 status Critical below safety stock", () => assert.equal(r.status(m).StockStatus, "Critical"));
+t("T02 status Low between safety stock and reorder point", () => assert.equal(r.status({ ...m, StockQty: 100 }).StockStatus, "Low"));
+t("T03 suggested quantity refills to 2 x reorder point", () => assert.equal(r.suggestedQuantity(m), 350));
+t("T04 valid request accepted", () => assert.deepEqual(r.validateRequest(m, { plant: "1010", quantity: 300 }, plants, []), []));
+t("T05 zero / too large quantity rejected", () => { assert.ok(r.validateRequest(m, { plant: "1010", quantity: 0 }, plants, []).length); assert.ok(r.validateRequest(m, { plant: "1010", quantity: 601 }, plants, []).length); });
+t("T06 duplicate open request rejected", () => assert.ok(r.validateRequest(m, { plant: "1010", quantity: 100 }, plants, [{ plant_Plant: "1010", Status: "Requested" }]).length));
+t("T07 OK stock needs a reason", () => assert.ok(r.validateRequest({ ...m, StockStatus: "OK" }, { plant: "1020", quantity: 10, reason: " " }, plants, []).length));
+t("T08 fallback advice mentions order quantity", () => assert.match(r.fallbackAdvice(m, [{ plant_Plant: "1010", Quantity: 10, DailyUsage: 5 }]), /Order about 350/));
+console.log("all tests passed");

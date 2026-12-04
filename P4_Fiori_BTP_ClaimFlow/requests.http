@@ -1,0 +1,38 @@
+@base = http://localhost:4004/odata/v4/claims
+# Mocked users (local only): alice/alice + dave/dave = Employee, bob/bob = Reviewer, carol/carol = both
+
+### Who am I
+GET {{base}}/me()
+Authorization: Basic alice:alice
+
+### Read (alice sees only her claims)
+GET {{base}}/Claims?$expand=items
+Authorization: Basic alice:alice
+
+### Create a draft (copy the returned ID)
+POST {{base}}/Claims
+Authorization: Basic alice:alice
+Content-Type: application/json
+
+{"title":"Workshop Hamburg","costCenter":"CC-1010","items":[{"category":"Travel","expenseDate":"2026-11-05","description":"Train","amount":89.9}]}
+
+### Invalid: meal above 60 EUR -> 400
+POST {{base}}/Claims
+Authorization: Basic alice:alice
+Content-Type: application/json
+
+{"title":"Team dinner","costCenter":"CC-1010","items":[{"category":"Meals","expenseDate":"2026-11-05","description":"Dinner","amount":95}]}
+
+### Submit
+POST {{base}}/submitClaim
+Authorization: Basic alice:alice
+Content-Type: application/json
+
+{"ID":"<paste ID>"}
+
+### Reject without reason -> 400, then approve as bob
+POST {{base}}/decideClaim
+Authorization: Basic bob:bob
+Content-Type: application/json
+
+{"ID":"<paste ID>","decision":"Approved"}

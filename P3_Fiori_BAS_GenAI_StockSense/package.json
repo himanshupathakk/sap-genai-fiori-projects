@@ -1,0 +1,16 @@
+{
+  "name": "stocksense",
+  "version": "1.0.0",
+  "description": "Project 3 - SAP Fiori elements app (generated with Joule Project Accelerator) for inventory health and replenishment",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "test": "node test/rules.test.js",
+    "preview": "node demo/server.js"
+  },
+  "dependencies": { "@sap/cds": "10.1.1" },
+  "devDependencies": { "@cap-js/sqlite": "3.1.1", "@sap/cds-dk": "10.1.0" },
+  "cds": { "requires": { "db": { "kind": "sqlite", "credentials": { "url": ":memory:" } } } }
+}

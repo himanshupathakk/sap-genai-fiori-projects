@@ -1,0 +1,92 @@
+_schema-version: 3.3.0
+ID: claimflow
+version: 1.0.0
+description: "ClaimFlow - expense claim review on SAP BTP (CAP + SAPUI5 + XSUAA + HANA Cloud)"
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install
+        - npm run build:ui
+        - npx cds build --production
+modules:
+  - name: claimflow-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+      memory: 256M
+    build-parameters:
+      builder: npm
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: claimflow-auth
+      - name: claimflow-db
+
+  - name: claimflow-db-deployer
+    type: hdb
+    path: gen/db
+    parameters:
+      buildpack: nodejs_buildpack
+    requires:
+      - name: claimflow-db
+
+  - name: claimflow
+    type: approuter.nodejs
+    path: .deploy/app-router
+    parameters:
+      keep-existing-routes: true
+      disk-quota: 256M
+      memory: 256M
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          name: srv-api
+          url: ~{srv-url}
+          forwardAuthToken: true
+      - name: claimflow-auth
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+
+resources:
+  - name: claimflow-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: claimflow-${org}-${space}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+          redirect-uris:
+            - https://*~{app-api/app-uri}/**
+        role-collections:
+          - name: 'ClaimFlow Employee (${org}-${space})'
+            description: 'Create and submit expense claims'
+            role-template-references:
+              - '$XSAPPNAME.Employee'
+          - name: 'ClaimFlow Reviewer (${org}-${space})'
+            description: 'Review expense claims'
+            role-template-references:
+              - '$XSAPPNAME.Reviewer'
+    requires:
+      - name: app-api
+  - name: claimflow-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared

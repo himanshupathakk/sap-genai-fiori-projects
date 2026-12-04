@@ -1,0 +1,46 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "stocksense.stock",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "mainService": { "uri": "/odata/v4/stock/", "type": "OData", "settings": { "odataVersion": "4.0" } }
+    }
+  },
+  "sap.ui": { "technology": "UI5", "deviceTypes": { "desktop": true, "tablet": true, "phone": true } },
+  "sap.ui5": {
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": { "sap.m": {}, "sap.ui.core": {}, "sap.fe.templates": {}, "sap.suite.ui.microchart": { "lazy": true } }
+    },
+    "models": {
+      "i18n": { "type": "sap.ui.model.resource.ResourceModel", "settings": { "bundleName": "stocksense.stock.i18n.i18n" } },
+      "": { "dataSource": "mainService", "preload": true, "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": true } }
+    },
+    "routing": {
+      "routes": [
+        { "pattern": ":?query:", "name": "MaterialsList", "target": "MaterialsList" },
+        { "pattern": "Materials({key}):?query:", "name": "MaterialsObjectPage", "target": "MaterialsObjectPage" }
+      ],
+      "targets": {
+        "MaterialsList": {
+          "type": "Component", "id": "MaterialsList", "name": "sap.fe.templates.ListReport",
+          "options": { "settings": {
+            "contextPath": "/Materials", "variantManagement": "Page",
+            "navigation": { "Materials": { "detail": { "route": "MaterialsObjectPage" } } },
+            "controlConfiguration": { "@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "enableExport": true, "selectionMode": "Single" } } }
+          } }
+        },
+        "MaterialsObjectPage": {
+          "type": "Component", "id": "MaterialsObjectPage", "name": "sap.fe.templates.ObjectPage",
+          "options": { "settings": { "contextPath": "/Materials", "editableHeaderContent": false } }
+        }
+      }
+    }
+  },
+  "sap.fiori": { "registrationIds": [], "archeType": "transactional" }
+}

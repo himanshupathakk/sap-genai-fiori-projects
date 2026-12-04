@@ -1,0 +1,16 @@
+Material;Description;MaterialGroup;BaseUnit;UnitPrice;ReorderPoint;SafetyStock;Supplier;LeadTimeDays;DailyUsage;StockQty;CoverageDays;CoveragePct;StockStatus;Criticality;StockValue
+RM-1001;Aluminium tube 6061;Raw material;KG;112.42;550;220;Alpine Packaging SA;10;55;1191;21.7;100;OK;3;133892.22
+RM-1002;Steel bolt M8;Raw material;KG;73.94;420;168;Baltic Steel OU;7;60;115;1.9;14;Critical;1;8503.1
+RM-1003;Carbon fibre sheet;Raw material;KG;57.01;273;109;Nordlicht Components GmbH;7;39;653;16.7;100;OK;3;37227.53
+RM-1004;Rubber compound;Raw material;KG;107.6;90;36;Krakow Electronics Sp.;10;9;85;9.4;47;Low;2;9146.0
+SF-2005;Wheel set 28in;Semi-finished;PC;66.42;1218;487;Nordlicht Components GmbH;21;58;3084;53.2;100;OK;3;204839.28
+SF-2006;Frame welded M;Semi-finished;PC;106.49;600;240;Baltic Steel OU;10;60;616;10.3;52;OK;3;65597.84
+SF-2007;Fork assembly;Semi-finished;PC;32.6;225;90;Krakow Electronics Sp.;5;45;547;12.2;100;OK;3;17832.2
+SF-2008;Gear hub 8-speed;Semi-finished;PC;117.45;56;22;Baltic Steel OU;7;8;165;20.6;100;OK;3;19379.25
+PK-3009;Shipping box XL;Packaging;PC;26.1;1239;495;Krakow Electronics Sp.;21;59;3622;61.4;100;OK;3;94534.2
+PK-3010;Foam insert;Packaging;PC;156.31;70;28;Baltic Steel OU;7;10;15;1.5;11;Critical;1;2344.65
+PK-3011;Pallet wrap 500m;Packaging;PC;150.47;540;216;Baltic Steel OU;10;54;560;10.4;52;OK;3;84263.2
+SP-4012;Brake disc 160mm;Spare part;PC;49.88;520;208;Baltic Steel OU;10;52;141;2.7;14;Critical;1;7033.08
+SP-4013;Chain guard;Spare part;PC;124.7;210;84;Rheinmetallbau AG;14;15;680;45.3;100;OK;3;84796.0
+SP-4014;Pedal set alloy;Spare part;PC;117.3;371;148;Krakow Electronics Sp.;7;53;1045;19.7;100;OK;3;122578.5
+SP-4015;LED headlight;Spare part;PC;119.52;210;84;Baltic Steel OU;5;42;715;17.0;100;OK;3;85456.8

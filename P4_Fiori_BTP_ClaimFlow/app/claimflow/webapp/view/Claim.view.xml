@@ -1,0 +1,78 @@
+<mvc:View controllerName="claimflow.app.controller.Claim"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:f="sap.ui.layout.form">
+  <Page title="{= ${claim>/isNew} ? 'New expense claim' : 'Expense claim' }" showNavButton="true" navButtonPress=".onBack"
+        busy="{claim>/busy}" busyIndicatorDelay="0" showFooter="true">
+    <content>
+      <MessageStrip text="{claim>/message}" type="{claim>/messageType}" visible="{= !!${claim>/message} }" showIcon="true" showCloseButton="true" class="sapUiSmallMargin"/>
+      <VBox visible="{claim>/loaded}">
+        <ObjectHeader title="{= ${claim>/item/title} || 'Untitled claim' }" number="{claim>/localTotal}" numberUnit="EUR"
+          responsive="true" backgroundDesign="Translucent" class="sapUiResponsivePadding--header">
+          <statuses>
+            <ObjectStatus text="{claim>/item/status}" state="{path: 'claim>/item/status', formatter: '.fmt.state'}" icon="{path: 'claim>/item/status', formatter: '.fmt.icon'}" inverted="true"/>
+            <ObjectStatus text="Unsaved changes" state="Warning" icon="sap-icon://edit" visible="{claim>/dirty}"/>
+          </statuses>
+          <attributes>
+            <ObjectAttribute title="Employee" text="{= ${claim>/item/createdBy} || ${session>/id} }"/>
+            <ObjectAttribute title="Claim ID" text="{= ${claim>/item/ID} || 'assigned when saved' }"/>
+            <ObjectAttribute title="Submitted" text="{path: 'claim>/item/submittedAt', formatter: '.fmt.date'}"/>
+            <ObjectAttribute title="Decision" text="{= ${claim>/item/decidedBy} ? ${claim>/item/status} + ' by ' + ${claim>/item/decidedBy} + ': ' + ${claim>/item/decisionReason} : '–' }"/>
+          </attributes>
+        </ObjectHeader>
+
+        <FlexBox wrap="Wrap" class="cfRow">
+          <VBox class="cfCard">
+            <Text text="Claim details" class="cfCardTitle"/>
+            <f:SimpleForm editable="{claim>/editable}" layout="ResponsiveGridLayout" labelSpanL="4" labelSpanM="4" columnsL="1" columnsM="1">
+              <Label text="Title" required="true"/><Input value="{claim>/item/title}" maxLength="100" editable="{claim>/editable}" liveChange=".onChange" placeholder="e.g. Customer workshop Vienna"/>
+              <Label text="Cost center" required="true"/><Input value="{claim>/item/costCenter}" maxLength="7" editable="{claim>/editable}" liveChange=".onChange" placeholder="CC-1234"/>
+              <Label text="Justification"/><TextArea value="{claim>/item/justification}" rows="3" maxLength="500" editable="{claim>/editable}" liveChange=".onChange" placeholder="Required above 1,000 EUR"/>
+            </f:SimpleForm>
+          </VBox>
+          <VBox class="cfCard">
+            <Text text="Amount by category" class="cfCardTitle"/><Text text="Current (also unsaved) items" class="cfSub"/>
+            <core:HTML id="chartItems" content="&lt;div class='cfChart'&gt;&lt;/div&gt;" afterRendering=".drawChart"/>
+          </VBox>
+        </FlexBox>
+
+        <Table items="{claim>/item/items}" class="sapUiSmallMargin" noDataText="No items yet. Use Add item.">
+          <headerToolbar><OverflowToolbar>
+            <Title text="Receipts / items"/><ToolbarSpacer/>
+            <Text text="Policy: amount 0.01–5,000 EUR · meals max 60 EUR · not older than 90 days"/>
+            <Button text="Add item" icon="sap-icon://add" press=".onAddItem" visible="{claim>/editable}"/>
+          </OverflowToolbar></headerToolbar>
+          <columns>
+            <Column width="10rem"><Text text="Category"/></Column>
+            <Column width="11rem"><Text text="Date"/></Column>
+            <Column><Text text="Description"/></Column>
+            <Column hAlign="End" width="9rem"><Text text="Amount (EUR)"/></Column>
+            <Column width="4rem" visible="{claim>/editable}"><Text text=""/></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Select selectedKey="{claim>category}" editable="{claim>/editable}" change=".onChange" items="{path: 'claim>/categories', templateShareable: false}">
+                  <core:Item key="{claim>}" text="{claim>}"/>
+                </Select>
+                <DatePicker value="{claim>expenseDate}" valueFormat="yyyy-MM-dd" displayFormat="dd.MM.yyyy" editable="{claim>/editable}" change=".onChange"/>
+                <Input value="{claim>description}" maxLength="120" editable="{claim>/editable}" liveChange=".onChange"/>
+                <Input value="{claim>amount}" type="Number" textAlign="End" editable="{claim>/editable}" liveChange=".onChange"/>
+                <Button icon="sap-icon://delete" type="Transparent" press=".onRemoveItem" tooltip="Remove item"/>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+    <footer>
+      <OverflowToolbar>
+        <Button text="Reload (discard edits)" icon="sap-icon://refresh" press=".onReload" visible="{= !${claim>/isNew} }"/>
+        <ToolbarSpacer/>
+        <Button text="Delete draft" type="Reject" press=".onDelete" visible="{claim>/canDelete}"/>
+        <Button text="Save draft" type="Emphasized" icon="sap-icon://save" press=".onSave" visible="{claim>/editable}" enabled="{= !${claim>/busy} }"/>
+        <Button text="Submit for review" type="Success" icon="sap-icon://paper-plane" press=".onSubmit" visible="{claim>/canSubmit}" enabled="{= !${claim>/dirty} &amp;&amp; !${claim>/busy} }"/>
+        <Button text="Approve" type="Accept" icon="sap-icon://accept" press=".onApprove" visible="{claim>/canDecide}"/>
+        <Button text="Reject" type="Reject" icon="sap-icon://decline" press=".onReject" visible="{claim>/canDecide}"/>
+      </OverflowToolbar>
+    </footer>
+  </Page>
+</mvc:View>

@@ -1,0 +1,11 @@
+{
+  "scopes": [
+    { "name": "$XSAPPNAME.Employee", "description": "Create and submit own expense claims" },
+    { "name": "$XSAPPNAME.Reviewer", "description": "Approve or reject submitted expense claims" }
+  ],
+  "attributes": [],
+  "role-templates": [
+    { "name": "Employee", "description": "Employee", "scope-references": ["$XSAPPNAME.Employee"], "attribute-references": [] },
+    { "name": "Reviewer", "description": "Claim reviewer", "scope-references": ["$XSAPPNAME.Reviewer"], "attribute-references": [] }
+  ]
+}

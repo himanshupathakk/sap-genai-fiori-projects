@@ -1,0 +1,15 @@
+ID;createdAt;createdBy;modifiedAt;modifiedBy;title;costCenter;justification;status;total;currency;submittedAt;decidedBy;decidedAt;decisionReason
+aaaaaaaa-0000-4000-8000-000000000001;2026-08-22T09:00:00Z;alice;2026-08-22T09:00:00Z;alice;Trade fair Munich;CC-1010;;Submitted;940.25;EUR;2026-08-23T10:00:00Z;;;
+aaaaaaaa-0000-4000-8000-000000000002;2026-08-29T09:00:00Z;alice;2026-08-29T09:00:00Z;alice;Customer visit Vienna;CC-1010;Required for the customer project; agreed with team lead.;Approved;1283.15;EUR;2026-08-30T10:00:00Z;bob;2026-09-01T15:00:00Z;Approved within policy
+aaaaaaaa-0000-4000-8000-000000000003;2026-09-02T09:00:00Z;alice;2026-09-02T09:00:00Z;alice;Home office equipment;CC-1010;Required for the customer project; agreed with team lead.;Draft;1584.72;EUR;;;;
+aaaaaaaa-0000-4000-8000-000000000004;2026-09-07T09:00:00Z;alice;2026-09-07T09:00:00Z;alice;SAP certification;CC-1010;;Rejected;251.37;EUR;2026-09-08T10:00:00Z;bob;2026-09-10T15:00:00Z;Training must be pre-approved by the manager
+aaaaaaaa-0000-4000-8000-000000000005;2026-09-13T09:00:00Z;dave;2026-09-13T09:00:00Z;dave;Workshop Leipzig;CC-2040;;Submitted;503.73;EUR;2026-09-14T10:00:00Z;;;
+aaaaaaaa-0000-4000-8000-000000000006;2026-09-17T09:00:00Z;dave;2026-09-17T09:00:00Z;dave;Sales trip Hamburg;CC-2040;Required for the customer project; agreed with team lead.;Approved;1751.64;EUR;2026-09-18T10:00:00Z;bob;2026-09-20T15:00:00Z;Approved within policy
+aaaaaaaa-0000-4000-8000-000000000007;2026-09-23T09:00:00Z;dave;2026-09-23T09:00:00Z;dave;Team onboarding dinner;CC-2040;;Approved;813.74;EUR;2026-09-24T10:00:00Z;bob;2026-09-26T15:00:00Z;Approved within policy
+aaaaaaaa-0000-4000-8000-000000000008;2026-09-28T09:00:00Z;dave;2026-09-28T09:00:00Z;dave;Monitor for lab;CC-2040;Required for the customer project; agreed with team lead.;Submitted;2523.39;EUR;2026-09-29T10:00:00Z;;;
+aaaaaaaa-0000-4000-8000-000000000009;2026-10-03T09:00:00Z;carol;2026-10-03T09:00:00Z;carol;Partner summit Berlin;CC-3001;;Submitted;740.46;EUR;2026-10-04T10:00:00Z;;;
+aaaaaaaa-0000-4000-8000-000000000010;2026-10-08T09:00:00Z;carol;2026-10-08T09:00:00Z;carol;Quarterly travel;CC-3001;Required for the customer project; agreed with team lead.;Approved;1327.86;EUR;2026-10-09T10:00:00Z;bob;2026-10-11T15:00:00Z;Approved within policy
+aaaaaaaa-0000-4000-8000-000000000011;2026-10-13T09:00:00Z;erin;2026-10-13T09:00:00Z;erin;Conference Lisbon;CC-4100;;Approved;649.83;EUR;2026-10-14T10:00:00Z;bob;2026-10-16T15:00:00Z;Approved within policy
+aaaaaaaa-0000-4000-8000-000000000012;2026-10-17T09:00:00Z;erin;2026-10-17T09:00:00Z;erin;Client workshop;CC-4100;Required for the customer project; agreed with team lead.;Submitted;1354.56;EUR;2026-10-18T10:00:00Z;;;
+aaaaaaaa-0000-4000-8000-000000000013;2026-10-22T09:00:00Z;erin;2026-10-22T09:00:00Z;erin;Office supplies;CC-4100;;Draft;565.25;EUR;;;;
+aaaaaaaa-0000-4000-8000-000000000014;2026-10-27T09:00:00Z;dave;2026-10-27T09:00:00Z;dave;Training budget Q3;CC-2040;;Rejected;494.09;EUR;2026-10-28T10:00:00Z;bob;2026-10-30T15:00:00Z;Training must be pre-approved by the manager

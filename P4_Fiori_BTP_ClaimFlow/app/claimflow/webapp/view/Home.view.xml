@@ -1,0 +1,84 @@
+<mvc:View controllerName="claimflow.app.controller.Home"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:core="sap.ui.core" displayBlock="true">
+  <Page id="homePage" title="ClaimFlow – Expense Claims" busy="{home>/busy}" busyIndicatorDelay="0">
+    <headerContent>
+      <ObjectStatus text="{= 'Signed in: ' + ${session>/id} + (${session>/reviewer} ? ' (Reviewer)' : '') + (${session>/employee} ? ' (Employee)' : '') }" icon="sap-icon://person-placeholder"/>
+    </headerContent>
+    <content>
+      <VBox class="cfHero">
+        <Title text="Expense claims without paper" level="H2"/>
+        <Text text="Employees create itemised claims and submit them. Reviewers approve or reject with a reason. The backend enforces the expense policy."/>
+      </VBox>
+      <FlexBox wrap="Wrap" class="cfTiles">
+        <GenericTile header="My open drafts" subheader="not yet submitted" press=".onTile" ariaLabel="Drafts" frameType="OneByOne">
+          <customData><core:CustomData key="status" value="Draft"/></customData>
+          <TileContent unit="claims"><NumericContent value="{home>/kpi/drafts}" icon="sap-icon://edit" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="Waiting for review" subheader="submitted" press=".onTile" frameType="OneByOne">
+          <customData><core:CustomData key="status" value="Submitted"/></customData>
+          <TileContent unit="claims"><NumericContent value="{home>/kpi/submitted}" valueColor="Critical" icon="sap-icon://paper-plane" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="Approved amount" subheader="EUR" press=".onTile" frameType="OneByOne">
+          <customData><core:CustomData key="status" value="Approved"/></customData>
+          <TileContent unit="EUR"><NumericContent value="{home>/kpi/approvedAmount}" scale="k" valueColor="Good" icon="sap-icon://accept" withMargin="false"/></TileContent>
+        </GenericTile>
+        <GenericTile header="Approval rate" subheader="of decided claims" press=".onTile" frameType="OneByOne">
+          <customData><core:CustomData key="status" value="All"/></customData>
+          <TileContent unit="%"><NumericContent value="{home>/kpi/approvalRate}" valueColor="Neutral" icon="sap-icon://pie-chart" withMargin="false"/></TileContent>
+        </GenericTile>
+      </FlexBox>
+
+      <FlexBox wrap="Wrap" class="cfRow">
+        <VBox class="cfCard"><Text text="Claims by status" class="cfCardTitle"/><Text text="Workflow progress" class="cfSub"/>
+          <core:HTML id="chartStatus" content="&lt;div class='cfChart'&gt;&lt;/div&gt;" afterRendering=".drawCharts"/></VBox>
+        <VBox class="cfCard"><Text text="Amount by category" class="cfCardTitle"/><Text text="All visible claims, EUR" class="cfSub"/>
+          <core:HTML id="chartCategory" content="&lt;div class='cfChart'&gt;&lt;/div&gt;" afterRendering=".drawCharts"/></VBox>
+        <VBox class="cfCard"><Text text="Amount by month" class="cfCardTitle"/><Text text="Claim creation month, EUR" class="cfSub"/>
+          <core:HTML id="chartMonth" content="&lt;div class='cfChart'&gt;&lt;/div&gt;" afterRendering=".drawCharts"/></VBox>
+      </FlexBox>
+
+      <VBox class="sapUiSmallMargin">
+        <MessageStrip text="{home>/message}" visible="{= !!${home>/message} }" type="{home>/messageType}" showIcon="true" class="sapUiSmallMarginBottom"/>
+        <Table id="claimTable" items="{path: 'home>/visible'}" growing="true" growingThreshold="20"
+          noDataText="No claims match. Create a claim or change the filter." mode="None">
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{= 'Claims (' + ${home>/visible}.length + ')' }"/>
+              <ToolbarSpacer/>
+              <SearchField width="14rem" placeholder="Search title, employee, cost center" liveChange=".onSearch" value="{home>/query}"/>
+              <SegmentedButton selectedKey="{home>/status}" selectionChange=".applyFilter">
+                <items>
+                  <SegmentedButtonItem key="All" text="All"/><SegmentedButtonItem key="Draft" text="Draft"/>
+                  <SegmentedButtonItem key="Submitted" text="Submitted"/><SegmentedButtonItem key="Approved" text="Approved"/>
+                  <SegmentedButtonItem key="Rejected" text="Rejected"/>
+                </items>
+              </SegmentedButton>
+              <Button icon="sap-icon://refresh" tooltip="Refresh" press=".onRefresh"/>
+              <Button text="New claim" type="Emphasized" icon="sap-icon://add" press=".onNew" visible="{session>/employee}"/>
+            </OverflowToolbar>
+          </headerToolbar>
+          <columns>
+            <Column><Text text="Claim"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Employee"/></Column>
+            <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Cost center"/></Column>
+            <Column minScreenWidth="Desktop" demandPopin="true"><Text text="Submitted"/></Column>
+            <Column hAlign="End"><Text text="Total"/></Column>
+            <Column><Text text="Status"/></Column>
+          </columns>
+          <items>
+            <ColumnListItem type="Navigation" press=".onOpen">
+              <cells>
+                <ObjectIdentifier title="{home>title}" text="{path: 'home>items', formatter: '.fmt.count'}"/>
+                <Text text="{home>createdBy}"/>
+                <Text text="{home>costCenter}"/>
+                <Text text="{path: 'home>submittedAt', formatter: '.fmt.date'}"/>
+                <ObjectNumber number="{path: 'home>total', type: 'sap.ui.model.type.Float', formatOptions: {minFractionDigits: 2, maxFractionDigits: 2}}" unit="EUR" emphasized="true"/>
+                <ObjectStatus text="{home>status}" state="{path: 'home>status', formatter: '.fmt.state'}" icon="{path: 'home>status', formatter: '.fmt.icon'}" inverted="true"/>
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>

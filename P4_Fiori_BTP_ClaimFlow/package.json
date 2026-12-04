@@ -1,0 +1,41 @@
+{
+  "name": "claimflow",
+  "version": "1.0.0",
+  "description": "Project 4 - Expense claim review: SAP Fiori (SAPUI5 freestyle) on SAP BTP with a CAP backend",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "check": "node scripts/check.mjs",
+    "test": "node test/rules.test.js && node test/api.test.mjs",
+    "test:rules": "node test/rules.test.js",
+    "db:setup": "node scripts/setup-db.cjs",
+    "build:ui": "node scripts/copy-ui.cjs"
+  },
+  "dependencies": {
+    "@cap-js/hana": "^3",
+    "@sap/cds": "10.1.1",
+    "@sap/xssec": "^4"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "3.1.1",
+    "@sap/cds-dk": "10.1.0"
+  },
+  "cds": {
+    "requires": {
+      "db": { "kind": "sqlite", "credentials": { "url": "db/claimflow.sqlite" } },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "alice": { "password": "alice", "roles": ["Employee"] },
+          "dave":  { "password": "dave",  "roles": ["Employee"] },
+          "bob":   { "password": "bob",   "roles": ["Reviewer"] },
+          "carol": { "password": "carol", "roles": ["Employee", "Reviewer"] }
+        }
+      },
+      "[test]": { "db": { "kind": "sqlite", "credentials": { "url": ":memory:" } } },
+      "[production]": { "auth": "xsuaa", "db": { "kind": "hana" } }
+    }
+  }
+}

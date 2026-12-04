@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockSense | Inventory analytics</title>
+  <link rel="stylesheet" href="style.css"><script src="minicharts.js"></script>
+</head>
+<body>
+  <div class="shell"><span class="logo">SAP</span><span class="title">StockSense</span><span class="muted" style="color:#aab4be">Inventory analytics</span><span class="spacer"></span><a class="pill" style="color:#fff;text-decoration:none" href="/stock/webapp/index.html">Open Fiori app →</a></div>
+  <div class="hero"><h1>Inventory health at a glance</h1><p>Stock coverage, value and risk per material group and plant, read from the same OData V4 service as the Fiori elements app.</p></div>
+  <div class="wrap">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="section-title">Risk</div>
+    <div class="grid cols-3">
+      <div class="card"><h2>Materials by stock status</h2><div class="sub">OK · Low (below reorder point) · Critical (below safety stock)</div><div id="dStatus"></div></div>
+      <div class="card"><h2>Stock value by material group</h2><div class="sub">EUR</div><div id="dGroup"></div></div>
+      <div class="card"><h2>Service level</h2><div class="sub">Share of materials at or above reorder point</div><div id="gauge"></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card"><h2>Coverage in days vs. lead time</h2><div class="sub">Lowest coverage first · red = critical, yellow = low</div><div id="bCov"></div></div>
+      <div class="card"><h2>Stock value by plant</h2><div class="sub">EUR</div><div id="cPlant"></div>
+        <h2 style="margin-top:18px">Replenishment requests</h2><div class="sub">Created from the Fiori app</div><div id="reqs" class="muted">–</div></div>
+    </div>
+  </div>
+<script>
+const S = "/odata/v4/stock", eur = v => Number(v).toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const get = p => fetch(S + p).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => j.value);
+(async () => {
+  const [M, L, R] = await Promise.all([get("/Materials"), get("/StockLevels"), get("/ReplenishmentRequests")]);
+  const val = M.reduce((a, m) => a + Number(m.StockValue), 0), crit = M.filter(m => m.StockStatus === "Critical").length, low = M.filter(m => m.StockStatus === "Low").length;
+  document.querySelector("#kpis").innerHTML = [["📦", "i-blue", M.length, "Materials"], ["€", "i-violet", eur(val), "Stock value"], ["⛔", "i-red", crit, "Critical materials"], ["⚠", "i-orange", low, "Low materials"], ["📝", "i-green", R.length, "Replenishment requests"]]
+    .map(k => `<div class="card kpi"><div class="icon ${k[1]}">${k[0]}</div><div><div class="val">${k[2]}</div><div class="lbl">${k[3]}</div></div></div>`).join("");
+  const C = MiniCharts.STATUS;
+  MiniCharts.donut("#dStatus", [{ label: "OK", value: M.length - crit - low, color: C.good }, { label: "Low", value: low, color: C.warning }, { label: "Critical", value: crit, color: C.critical }], { center: "materials" });
+  const g = {}; M.forEach(m => g[m.MaterialGroup] = (g[m.MaterialGroup] || 0) + Number(m.StockValue));
+  MiniCharts.donut("#dGroup", Object.entries(g).map(([label, value]) => ({ label, value })), { format: eur, centerValue: Math.round(val / 1000) + "k", center: "EUR" });
+  MiniCharts.gauge("#gauge", (M.length - crit - low) / M.length * 100, { suffix: "%", label: "materials healthy", size: 200 });
+  MiniCharts.bar("#bCov", [...M].sort((a, b) => a.CoverageDays - b.CoverageDays).slice(0, 10).map(m => ({ label: m.Description, value: Number(m.CoverageDays), color: m.Criticality === 1 ? C.critical : m.Criticality === 2 ? C.warning : "#2a78d6" })), { format: v => v + " d", labelWidth: 150 });
+  const price = Object.fromEntries(M.map(m => [m.Material, Number(m.UnitPrice)])), p = {};
+  L.forEach(l => p[l.plant_Plant] = (p[l.plant_Plant] || 0) + l.Quantity * price[l.material_Material]);
+  MiniCharts.bar("#cPlant", Object.entries(p).map(([label, value]) => ({ label: "Plant " + label, value })), { horizontal: false, format: eur, axisFormat: v => Math.round(v / 1000) + "k", height: 200 });
+  document.querySelector("#reqs").innerHTML = R.length ? `<table class="t"><tr><th>Material</th><th>Plant</th><th>Qty</th><th>Status</th></tr>${R.map(r => `<tr><td>${r.material_Material}</td><td>${r.plant_Plant}</td><td>${r.Quantity}</td><td><span class="badge b-info">${r.Status}</span></td></tr>`).join("")}</table>` : "No requests yet – create one in the Fiori app (button “Request Replenishment”).";
+})().catch(e => document.querySelector("#kpis").innerHTML = `<div class="card">Could not load data: ${e.message}. Start the service with <code>cds watch</code>.</div>`);
+</script>
+</body>
+</html>
