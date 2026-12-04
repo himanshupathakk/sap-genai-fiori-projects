@@ -1,0 +1,15 @@
+description: >-
+  List all open maintenance orders with their ID, description, priority, status
+  and planned dates. Use this first when the user asks about several or all
+  maintenance orders, the backlog, or what can be scheduled.
+target:
+  type: function
+  name: listMaintenanceOrders
+response_context:
+  - value: maintenanceOrders
+    description: List of all maintenance orders
+slots: []
+visibility_condition:
+  objects:
+    - type: ias_attributes
+      attributes: []

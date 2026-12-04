@@ -1,0 +1,12 @@
+schema_version: 3.31.0
+metadata:
+  name: smartordersalesassistantge390146himanshupathak
+  namespace: joule.ext
+  display_name: SmartOrder Sales Assistant - GE390146 Himanshu Pathak
+  description: >-
+    Joule agent that checks real SAP S/4HANA product data and stock availability
+    (ATP) before a sales order is created.
+  version: 1.0.0
+system_aliases:
+  SbpaService:
+    destination: SAP_SBPA_API

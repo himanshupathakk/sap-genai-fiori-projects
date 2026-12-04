@@ -1,0 +1,16 @@
+description: >-
+  Show maintenance order information such as status, priority, location and
+  dates for one maintenance order.
+target:
+  type: function
+  name: getMaintenanceOrderDetails
+response_context:
+  - value: maintenanceOrderDetails
+    description: Maintenance Order Details
+slots:
+  - name: maintenanceOrderId
+    description: Maintenance order ID to get maintenance information
+visibility_condition:
+  objects:
+    - type: ias_attributes
+      attributes: []

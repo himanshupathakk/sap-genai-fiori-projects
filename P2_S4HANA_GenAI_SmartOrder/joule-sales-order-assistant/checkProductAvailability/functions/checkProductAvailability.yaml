@@ -1,0 +1,69 @@
+parameters:
+  - name: requestedQuantity
+    optional: false
+  - name: productId
+    optional: false
+action_groups:
+  - actions:
+      - type: api-request
+        method: POST
+        skip_preview_confirmation: true
+        async: true
+        system_alias: SbpaService
+        path: >-
+          internal/irpa/integration-gateway/v1/vendors/joule/skill-integration/v1/execute
+        headers:
+          Content-type: application/json
+        timeout: 15
+        body:
+          environmentId: $dev_edit
+          technicalDeploymentId: 00000000-00000000-00000000-00000000
+          longPollingTimeout: 14
+          artifactType: actiongroup.rest
+          artifactId: 04f07f79-4f4f-3a70-91be-c41970ccd40c
+          configuration:
+            actionIdentifier: post_ATPCheck
+            destination: mocked_S4_ATP
+          inputs: >-
+            <?{"Material": productId, "RequestedQuantity":
+            T(java.lang.Float).parseFloat(requestedQuantity + '')}?>
+        result_variable: _e1b34bf6_ff97_32d1_92e9_aa76e30605b3
+  - condition: _e1b34bf6_ff97_32d1_92e9_aa76e30605b3.status_code >= 400
+    actions:
+      - type: message
+        message:
+          type: illustrated_message
+          content:
+            illustration_name: ErrorScreen
+            title: An error occurred while processing your request.
+            subtitle: >-
+              <?'HTTP ' + _e1b34bf6_ff97_32d1_92e9_aa76e30605b3.status_code + '
+              - Please try again or contact your administrator.'?>
+  - actions:
+      - type: set-variables
+        scripting_type: spel
+        variables:
+          - name: _b84caf51_10f8_388e_bd4b_7fde323e2234
+            value: >-
+              <?_e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode >=
+              200 &&
+              _e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode <=
+              299?>
+          - name: _b45c9706_bc3a_3e54_9031_7b514efe8576
+            value: >-
+              <?_e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode >=
+              400 &&
+              _e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode <=
+              499?>
+          - name: _d3ca8def_7928_3a40_8643_a96a6fb8e869
+            value: >-
+              <?!(_e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode
+              >= 200 &&
+              _e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode <=
+              299 ||
+              _e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode >=
+              400 &&
+              _e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output._statusCode <=
+              499)?>
+result:
+  availability: <?_e1b34bf6_ff97_32d1_92e9_aa76e30605b3.body.output.result?>

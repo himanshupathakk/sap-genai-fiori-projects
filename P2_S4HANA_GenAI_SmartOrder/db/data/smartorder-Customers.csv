@@ -1,0 +1,11 @@
+CustomerID;Name;City;Country;CreditLimit
+1000101;Hansa Bikes GmbH;Hamburg;DE;60000
+1000102;Velo Milano SpA;Milan;IT;45000
+1000103;Pedal Pro Ltd;Manchester;GB;30000
+1000104;Alpen Rad AG;Zurich;CH;80000
+1000105;Fietsen Plaza BV;Utrecht;NL;25000
+1000106;Cykel Nord AB;Malmo;SE;35000
+1000107;Urban Wheels SAS;Lyon;FR;50000
+1000108;Rower Centrum;Poznan;PL;20000
+1000109;Bike Hub Wien;Vienna;AT;40000
+1000110;Iberia Ciclos SL;Valencia;ES;30000

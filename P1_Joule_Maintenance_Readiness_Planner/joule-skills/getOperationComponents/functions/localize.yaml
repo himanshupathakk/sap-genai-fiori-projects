@@ -1,0 +1,51 @@
+parameters:
+  - name: context_results
+    optional: false
+action_groups:
+  - actions:
+      - type: set-variables
+        scripting_type: handlebars
+        variables:
+          - name: datePatterns
+            value: >-
+              {"de":{"date":"DD.MM.YYYY","dateTime":"DD.MM.YYYY
+              HH:mm:ss"},"en":{"date":"MM/DD/YYYY","dateTime":"MM/DD/YYYY
+              HH:mm:ss"},"fr":{"date":"DD/MM/YYYY","dateTime":"DD/MM/YYYY
+              HH:mm:ss"},"es":{"date":"DD/MM/YYYY","dateTime":"DD/MM/YYYY
+              HH:mm:ss"},"pt":{"date":"DD/MM/YYYY","dateTime":"DD/MM/YYYY
+              HH:mm:ss"},"ja":{"date":"YYYY/MM/DD","dateTime":"YYYY/MM/DD
+              HH:mm:ss"},"ko":{"date":"YYYY.MM.DD","dateTime":"YYYY.MM.DD
+              HH:mm:ss"},"zh":{"date":"YYYY/MM/DD","dateTime":"YYYY/MM/DD
+              HH:mm:ss"},"vi":{"date":"DD/MM/YYYY","dateTime":"DD/MM/YYYY
+              HH:mm:ss"},"el":{"date":"DD/MM/YYYY","dateTime":"DD/MM/YYYY
+              HH:mm:ss"},"pl":{"date":"DD.MM.YYYY","dateTime":"DD.MM.YYYY
+              HH:mm:ss"},"ar":{"date":"DD/MM/YYYY","dateTime":"DD/MM/YYYY
+              HH:mm:ss"},"id":{"date":"DD/MM/YYYY","dateTime":"DD/MM/YYYY
+              HH:mm:ss"}}
+          - name: getDatePattern
+            value: "{{lookup (lookup datePatterns $transient.client.locale) \"date\"}}"
+          - name: getDateTimePattern
+            value: >-
+              {{lookup (lookup datePatterns $transient.client.locale)
+              "dateTime"}}
+          - name: prepared_mappings
+            value: >-
+              { {{#eachJoin context_results}} "{{name}}": {{#if (isArray
+              source)}} {{#eq (lookup (first mappings) "name") ""}} {{json
+              source}} {{else}} [ {{#eachJoin source}} { {{#eachJoin
+              ../mappings}} "{{replace this.name "." "_"}}": { "formatted":
+              "{{#if this.isDateTime}}{{escape (formatDate (lookupPath ../this
+              this.name) ../../../getDateTimePattern)}}{{else if
+              this.isDate}}{{escape (formatDate (lookupPath ../this this.name)
+              ../../../getDatePattern)}}{{else}}{{escape (lookupPath ../this
+              this.name)}}{{/if}}", "original": "{{escape (lookupPath ../this
+              this.name)}}" } {{/eachJoin}} } {{/eachJoin}} ] {{/eq}} {{else}} {
+              {{#eachJoin mappings}} "{{replace this.name "." "_"}}": {
+              "formatted": "{{#if this.isDateTime}}{{escape (formatDate
+              (lookupPath ../source this.name) ../../getDateTimePattern)}}{{else
+              if this.isDate}}{{escape (formatDate (lookupPath ../source
+              this.name) ../../getDatePattern)}}{{else}}{{escape (lookupPath
+              ../source this.name)}}{{/if}}", "original": "{{escape (lookupPath
+              ../source this.name)}}" } {{/eachJoin}} } {{/if}} {{/eachJoin}} }
+result:
+  prepared_mappings: <? prepared_mappings ?>

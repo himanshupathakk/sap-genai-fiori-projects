@@ -1,0 +1,18 @@
+description: >-
+  Check in SAP S/4HANA (ATP check) whether a requested quantity of one product
+  is available. Returns available or not available.
+target:
+  type: function
+  name: checkProductAvailability
+response_context:
+  - value: availability
+    description: Availability
+slots:
+  - name: requestedQuantity
+    description: Quantity the customer wants
+  - name: productId
+    description: Product ID, e.g. MZ-FG-C900
+visibility_condition:
+  objects:
+    - type: ias_attributes
+      attributes: []

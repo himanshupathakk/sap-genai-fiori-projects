@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartOrder AI | Sales Order Intake for SAP S/4HANA</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="minicharts.js"></script>
+  <style>
+    .draft { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 14px; background: #fbfcfe; }
+    .draft input.qty { width: 80px; padding: 4px 6px; }
+    .msg { padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 13px; }
+    .msg.err { background: #fbeaea; color: #8f1f1f; } .msg.warn { background: #fff4d6; color: #6e4800; } .msg.ok { background: #e6f6ea; color: #0b5e0b; }
+    .insights { white-space: pre-line; background: linear-gradient(135deg,#f3f0ff,#eaf3ff); border-radius: 10px; padding: 12px 14px; min-height: 60px; }
+  </style>
+</head>
+<body>
+  <div class="shell"><span class="logo">SAP</span><span class="title">SmartOrder AI</span><span class="muted" style="color:#aab4be">Sales order intake · S/4HANA + Generative AI</span><span class="spacer"></span><span class="pill" id="pill">Sales Manager</span></div>
+  <div class="hero">
+    <h1>From customer e-mail to S/4HANA sales order in seconds</h1>
+    <p>Generative AI reads a free-text purchase e-mail, maps it to S/4HANA customers and products, and checks stock and credit limits. You review the draft and create the sales order. Every AI step is logged.</p>
+  </div>
+  <div class="wrap">
+    <div class="grid kpis" id="kpis"></div>
+
+    <div class="section-title">1 · AI order intake</div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>Customer e-mail</h2>
+        <div class="sub">Paste an e-mail or pick a sample. AI extracts customer, products, quantities and delivery date.</div>
+        <div class="chips">
+          <button class="chip" data-s="0">Sample: Hansa Bikes</button>
+          <button class="chip" data-s="1">Sample: Velo Milano (stock issue)</button>
+          <button class="chip" data-s="2">Sample: Pedal Pro (credit limit)</button>
+          <button class="chip" data-s="3">Sample: unclear e-mail</button>
+        </div>
+        <textarea id="email" rows="8"></textarea>
+        <div class="flex" style="margin-top:10px"><button class="btn primary" id="analyze">✨ Analyze with AI</button><span id="busy"></span></div>
+        <div id="draft"></div>
+      </div>
+      <div class="card">
+        <h2>AI sales insights</h2>
+        <div class="sub">Generative AI summarises the KPIs below for the sales manager</div>
+        <div class="insights" id="insights">Click "Generate insights".</div>
+        <div class="flex" style="margin-top:10px"><button class="btn" id="insBtn">✨ Generate insights</button><button class="btn" id="syncBtn" title="Needs S4_API_KEY on the server">⟳ Read orders from S/4HANA</button></div>
+        <div style="margin-top:16px"><h2>Order source</h2><div class="sub">How sales orders entered the system</div><div id="donutSource"></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">2 · Sales performance</div>
+    <div class="grid cols-3">
+      <div class="card"><h2>Orders by status</h2><div class="sub">Order-to-cash progress</div><div id="donutStatus"></div></div>
+      <div class="card"><h2>Revenue by country</h2><div class="sub">Net value, EUR</div><div id="donutCountry"></div></div>
+      <div class="card"><h2>Average AI confidence</h2><div class="sub">Orders captured by the AI intake</div><div id="gauge"></div><div class="muted" id="gaugeNote" style="text-align:center;font-size:12px"></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card"><h2>Monthly net revenue</h2><div class="sub">Sum of sales order net value</div><div id="lineMonth"></div></div>
+      <div class="card"><h2>Top customers</h2><div class="sub">Net revenue, EUR</div><div id="barCust"></div></div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card"><h2>Revenue by product</h2><div class="sub">Net revenue, EUR</div><div id="colProd"></div></div>
+      <div class="card"><h2>Stock on hand</h2><div class="sub">Units available · orange = below 40 (reorder)</div><div id="barStock"></div></div>
+    </div>
+
+    <div class="section-title">3 · Records</div>
+    <div class="card">
+      <div class="flex"><div><h2>Sales orders</h2><div class="sub" id="soSub"></div></div>
+        <input id="search" placeholder="Search customer or order…" style="max-width:240px" class="right">
+        <select id="statusFilter" style="max-width:160px"><option>All</option><option>Open</option><option>In Process</option><option>Delivered</option><option>Invoiced</option></select></div>
+      <div class="tbl-scroll"><table class="t" id="soTable"></table></div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>AI intake log</h2><div class="sub">Audit trail: every AI extraction, its confidence and the human decision</div>
+      <div class="tbl-scroll"><table class="t" id="logTable"></table></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+<script>
+const API = "/odata/v4/smartorder";
+const $ = s => document.querySelector(s);
+const eur = v => Number(v).toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+const SAMPLES = [
+  "Hello sales team,\nthis is Jana from Hansa Bikes GmbH in Hamburg. Please send us 10 x City bike Classic, 20 Bike helmet Aero and 40 LED light set.\nWe need the goods by 2026-11-28.\nThanks, Jana",
+  "Buongiorno, Velo Milano SpA would like to order 12 E-bike Urban 500 and 30 Battery pack 500Wh for the winter campaign. Delivery by 15.12.2026 please. Grazie, Marco",
+  "Hi, Pedal Pro Ltd here. We need 20 Mountain bike Trail and 10 E-bike Urban 500 as soon as possible. Best, Tom",
+  "hey, can u send the usual stuff again? same as last time, maybe a few more helmets. cheers"
+];
+let state = { orders: [], customers: [], products: [], draft: null };
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 3000); }
+async function api(path, body) {
+  const r = await fetch(API + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { headers: { Accept: "application/json" } });
+  const t = await r.text(); let j; try { j = t ? JSON.parse(t) : {}; } catch { j = {}; }
+  if (!r.ok) throw new Error(j.error?.message || "Request failed (HTTP " + r.status + ")");
+  return j;
+}
+const statusBadge = s => `<span class="badge ${{ Open: "b-info", "In Process": "b-warn", Delivered: "b-good", Invoiced: "b-neutral" }[s] || "b-neutral"}">${s}</span>`;
+const srcBadge = s => `<span class="badge ${s === "AI Email" ? "b-info" : s === "S/4HANA" ? "b-good" : "b-neutral"}">${s === "AI Email" ? "✨ " : ""}${s}</span>`;
+
+async function load() {
+  const [o, c, p, l] = await Promise.all([api("/SalesOrders?$expand=items&$top=1000"), api("/Customers"), api("/Products"), api("/IntakeLogs?$orderby=createdAt%20desc&$top=50")]);
+  state.orders = o.value; state.customers = c.value; state.products = p.value; state.logs = l.value;
+  render();
+}
+function cname(id) { return (state.customers.find(c => c.CustomerID === id) || {}).Name || id; }
+function render() {
+  const O = state.orders, rev = O.reduce((a, x) => a + Number(x.NetAmount), 0);
+  const ai = O.filter(x => x.Source === "AI Email"), open = O.filter(x => ["Open", "In Process"].includes(x.Status));
+  $("#kpis").innerHTML = [
+    ["€", "i-blue", eur(rev), "Net revenue"], ["🧾", "i-violet", O.length, "Sales orders"],
+    ["⌀", "i-green", eur(rev / Math.max(1, O.length)), "Average order value"],
+    ["✨", "i-orange", ai.length, "Orders captured by AI"], ["⏳", "i-red", eur(open.reduce((a, x) => a + Number(x.NetAmount), 0)), "Open order value"]
+  ].map(k => `<div class="card kpi"><div class="icon ${k[1]}">${k[0]}</div><div><div class="val">${k[2]}</div><div class="lbl">${k[3]}</div></div></div>`).join("");
+  const count = (arr, f) => arr.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + 1, m), {});
+  const sum = (arr, f, v) => arr.reduce((m, x) => (m[f(x)] = (m[f(x)] || 0) + v(x), m), {});
+  const st = count(O, x => x.Status);
+  MiniCharts.donut("#donutStatus", ["Open", "In Process", "Delivered", "Invoiced"].filter(k => st[k]).map(k => ({ label: k, value: st[k] })), { center: "orders" });
+  const src = count(O, x => x.Source);
+  MiniCharts.donut("#donutSource", Object.entries(src).map(([label, value]) => ({ label, value })), { center: "orders", size: 170 });
+  const ctry = sum(O, x => (state.customers.find(c => c.CustomerID === x.customer_CustomerID) || {}).Country || "?", x => Number(x.NetAmount));
+  const ce = Object.entries(ctry).sort((a, b) => b[1] - a[1]);
+  const top = ce.slice(0, 5).map(([label, value]) => ({ label, value }));
+  if (ce.length > 5) top.push({ label: "Other", value: ce.slice(5).reduce((a, x) => a + x[1], 0), color: "#a7b1bc" });
+  MiniCharts.donut("#donutCountry", top, { center: "net EUR", format: eur, centerValue: Math.round(rev / 1000) + "k" });
+  const avg = ai.length ? ai.reduce((a, x) => a + Number(x.AIConfidence || 0), 0) / ai.length : 0;
+  MiniCharts.gauge("#gauge", avg, { suffix: "%", label: "confidence", size: 200 });
+  $("#gaugeNote").textContent = `${ai.length} AI-captured orders · threshold for auto-suggestion 70%`;
+  const months = sum(O, x => String(x.OrderDate).slice(0, 7), x => Number(x.NetAmount)), mk = Object.keys(months).sort();
+  const mname = m => new Date(m + "-01").toLocaleString("en", { month: "short" });
+  MiniCharts.line("#lineMonth", { labels: mk.map(mname), series: [{ name: "Net revenue", values: mk.map(m => months[m]) }] }, { format: eur, axisFormat: v => Math.round(v / 1000) + "k" });
+  const byC = sum(O, x => cname(x.customer_CustomerID), x => Number(x.NetAmount));
+  MiniCharts.bar("#barCust", Object.entries(byC).sort((a, b) => b[1] - a[1]).slice(0, 7).map(([label, value]) => ({ label, value })), { format: eur, labelWidth: 140, singleColor: true });
+  const byP = {}; O.forEach(o => (o.items || []).forEach(i => { const d = (state.products.find(p => p.Product === i.product_Product) || {}).Description || i.product_Product; byP[d] = (byP[d] || 0) + Number(i.Amount); }));
+  MiniCharts.bar("#colProd", Object.entries(byP).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([label, value]) => ({ label, value })), { format: eur, labelWidth: 150 });
+  MiniCharts.bar("#barStock", [...state.products].sort((a, b) => a.Stock - b.Stock).map(p => ({ label: p.Description, value: p.Stock, color: p.Stock < 40 ? "#eb6834" : "#2a78d6" })), { format: v => v + " PC", labelWidth: 150 });
+  renderTable(); renderLogs();
+}
+function renderTable() {
+  const q = $("#search").value.toLowerCase(), f = $("#statusFilter").value;
+  const rows = state.orders.filter(o => (f === "All" || o.Status === f) && (o.SalesOrder.includes(q) || cname(o.customer_CustomerID).toLowerCase().includes(q)))
+    .sort((a, b) => String(b.SalesOrder).localeCompare(String(a.SalesOrder)));
+  $("#soSub").textContent = `${rows.length} of ${state.orders.length} orders · data from the S/4HANA sales order model`;
+  $("#soTable").innerHTML = "<thead><tr><th>Sales order</th><th>Customer</th><th>Order date</th><th>Delivery</th><th style='text-align:right'>Net value</th><th>Status</th><th>Source</th><th>AI conf.</th></tr></thead><tbody>" +
+    (rows.map(o => `<tr><td><b>${o.SalesOrder}</b></td><td>${cname(o.customer_CustomerID)}</td><td>${o.OrderDate}</td><td>${o.RequestedDeliveryDate || ""}</td><td style="text-align:right">${eur(o.NetAmount)}</td><td>${statusBadge(o.Status)}</td><td>${srcBadge(o.Source)}</td><td>${o.AIConfidence ? o.AIConfidence + "%" : "–"}</td></tr>`).join("") || "<tr><td colspan=8 class='muted'>No orders match the filter.</td></tr>") + "</tbody>";
+}
+function renderLogs() {
+  const L = state.logs || [];
+  $("#logTable").innerHTML = "<thead><tr><th>Time</th><th>AI mode</th><th>Confidence</th><th>Result</th><th>Sales order</th><th>Message</th></tr></thead><tbody>" +
+    (L.map(l => `<tr><td>${String(l.createdAt).replace("T", " ").slice(0, 19)}</td><td>${l.Mode}</td><td>${l.Confidence}%</td><td><span class="badge ${l.Result === "Created" ? "b-good" : l.Result === "Rejected" ? "b-bad" : "b-info"}">${l.Result}</span></td><td>${l.SalesOrder || "–"}</td><td class="muted">${l.Message || ""}</td></tr>`).join("") || "<tr><td colspan=6 class='muted'>No AI requests yet. Analyze an e-mail above.</td></tr>") + "</tbody>";
+}
+async function analyze() {
+  const text = $("#email").value.trim();
+  if (text.length < 15) return toast("Paste a customer e-mail first.");
+  $("#analyze").disabled = true; $("#busy").innerHTML = '<span class="spinner"></span> <span class="muted">AI is reading the e-mail…</span>';
+  try { state.draft = await api("/analyzeEmail", { text }); renderDraft(); await load(); }
+  catch (e) { $("#draft").innerHTML = `<div class="msg err">${e.message}</div>`; }
+  finally { $("#analyze").disabled = false; $("#busy").innerHTML = ""; }
+}
+function renderDraft() {
+  const d = state.draft; if (!d) { $("#draft").innerHTML = ""; return; }
+  const opts = state.customers.map(c => `<option value="${c.CustomerID}" ${c.CustomerID === d.customerID ? "selected" : ""}>${c.Name} (${c.CustomerID})</option>`).join("");
+  $("#draft").innerHTML = `<div class="draft">
+    <div class="flex"><h2 style="margin:0">Sales order draft</h2><span class="badge b-info">✨ ${d.mode}</span><span class="badge ${d.confidence >= 70 ? "b-good" : "b-warn"} right">Confidence ${d.confidence}%</span></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">
+      <label>Sold-to customer<select id="dCust"><option value="">– select –</option>${opts}</select></label>
+      <label>Requested delivery<input id="dDate" type="date" value="${d.requestedDate || ""}"></label></div>
+    <table class="t"><thead><tr><th>Product</th><th>Qty</th><th style="text-align:right">Price</th><th style="text-align:right">Amount</th><th>Stock</th></tr></thead><tbody>
+    ${d.items.map((i, n) => `<tr><td>${i.description}<br><span class="muted">${i.product}</span></td><td><input class="qty" type="number" min="1" data-n="${n}" value="${i.quantity}"></td><td style="text-align:right">${eur(i.unitPrice)}</td><td style="text-align:right">${eur(i.amount)}</td><td><span class="badge ${i.status === "Available" ? "b-good" : "b-warn"}">${i.status === "Available" ? "✔" : "⚠"} ${i.stock} PC</span></td></tr>`).join("") || "<tr><td colspan=5 class='muted'>No products recognised.</td></tr>"}
+    </tbody></table>
+    <div style="text-align:right;margin:8px 0;font-weight:700">Net value ${eur(d.netAmount)}</div>
+    ${d.errors.map(e => `<div class="msg err">✖ ${e}</div>`).join("")}${d.warnings.map(w => `<div class="msg warn">⚠ ${w}</div>`).join("")}
+    <div class="flex"><button class="btn primary" id="createBtn">Create sales order in S/4HANA</button><button class="btn" id="discardBtn">Discard draft</button></div></div>`;
+  $("#createBtn").onclick = create;
+  $("#discardBtn").onclick = () => { state.draft = null; renderDraft(); };
+}
+async function create() {
+  const d = state.draft;
+  const items = d.items.map((i, n) => ({ product: i.product, quantity: Number(document.querySelector(`input.qty[data-n="${n}"]`).value) }));
+  const draft = { customerID: $("#dCust").value, requestedDate: $("#dDate").value || null, items, confidence: d.confidence };
+  $("#createBtn").disabled = true;
+  try {
+    const so = await api("/createSalesOrder", { logID: d.logID, draft: JSON.stringify(draft) });
+    $("#draft").innerHTML = `<div class="msg ok">✔ Sales order <b>${so.SalesOrder}</b> created for ${cname(so.customer_CustomerID)}: ${eur(so.NetAmount)}. The backend re-checked customer, products, quantities and credit limit.</div>`;
+    state.draft = null; toast("Sales order " + so.SalesOrder + " created"); await load();
+  } catch (e) {
+    $("#createBtn").disabled = false;
+    $("#draft").insertAdjacentHTML("afterbegin", `<div class="msg err">Not created: ${e.message} Correct the draft and try again.</div>`);
+    load();
+  }
+}
+$("#analyze").onclick = analyze;
+$("#search").oninput = renderTable; $("#statusFilter").onchange = renderTable;
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => { $("#email").value = SAMPLES[c.dataset.s]; });
+$("#email").value = SAMPLES[0];
+$("#insBtn").onclick = async () => { $("#insights").innerHTML = '<span class="spinner"></span> AI is analysing the sales data…'; try { $("#insights").textContent = (await api("/salesInsights", {})).value; } catch (e) { $("#insights").textContent = e.message; } };
+$("#syncBtn").onclick = async () => { try { toast((await api("/syncFromS4", {})).value); load(); } catch (e) { toast(e.message); } };
+load().catch(e => toast("Could not load data: " + e.message));
+</script>
+</body>
+</html>

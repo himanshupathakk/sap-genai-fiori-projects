@@ -1,0 +1,13 @@
+Product;Description;Price;Currency;Stock;Unit
+BK-1001;City bike Classic;420;EUR;120;PC
+BK-1002;E-bike Urban 500;1890;EUR;35;PC
+BK-1003;Mountain bike Trail;960;EUR;48;PC
+BK-1004;Kids bike 20 inch;240;EUR;80;PC
+AC-2001;Bike helmet Aero;65;EUR;300;PC
+AC-2002;LED light set;29;EUR;500;PC
+AC-2003;U-lock Secure;45;EUR;260;PC
+AC-2004;Pannier bag 20L;55;EUR;140;PC
+SP-3001;Battery pack 500Wh;540;EUR;22;PC
+SP-3002;Brake pad set;12;EUR;900;PC
+SP-3003;Tyre 28 inch;24;EUR;600;PC
+SP-3004;Chain 11-speed;31;EUR;350;PC

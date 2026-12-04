@@ -1,0 +1,65 @@
+parameters:
+  - name: materialId
+    optional: false
+action_groups:
+  - actions:
+      - type: api-request
+        method: POST
+        skip_preview_confirmation: true
+        async: true
+        system_alias: SbpaService
+        path: >-
+          internal/irpa/integration-gateway/v1/vendors/joule/skill-integration/v1/execute
+        headers:
+          Content-type: application/json
+        timeout: 15
+        body:
+          environmentId: $dev_edit
+          technicalDeploymentId: 00000000-00000000-00000000-00000000
+          longPollingTimeout: 14
+          artifactType: actiongroup.rest
+          artifactId: 4aec40a5-4113-3577-aafc-e672f2b0afaf
+          configuration:
+            actionIdentifier: get_getMaterialIdStockLevel
+            destination: mocked_Fulfillment_agent
+          inputs: "<?{\"ID\": materialId}?>"
+        result_variable: _74359aab_3232_3e87_8549_a899586512b3
+  - condition: _74359aab_3232_3e87_8549_a899586512b3.status_code >= 400
+    actions:
+      - type: message
+        message:
+          type: illustrated_message
+          content:
+            illustration_name: ErrorScreen
+            title: An error occurred while processing your request.
+            subtitle: >-
+              <?'HTTP ' + _74359aab_3232_3e87_8549_a899586512b3.status_code + '
+              - Please try again or contact your administrator.'?>
+  - actions:
+      - type: set-variables
+        scripting_type: spel
+        variables:
+          - name: _81cae9b5_3006_389b_b1de_9e5282a5f1de
+            value: >-
+              <?_74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode >=
+              200 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              299?>
+          - name: _119daa0b_9729_38df_a71f_11c3bf4f2d4e
+            value: >-
+              <?_74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode >=
+              400 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              499?>
+          - name: _75ee8595_26e7_3067_a737_d6ed45f6cd7b
+            value: >-
+              <?!(_74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode
+              >= 200 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              299 ||
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode >=
+              400 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              499)?>
+result:
+  materialStockLevels: <?_74359aab_3232_3e87_8549_a899586512b3.body.output.result?>

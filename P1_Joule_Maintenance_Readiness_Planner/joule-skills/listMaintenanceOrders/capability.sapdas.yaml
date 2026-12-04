@@ -1,0 +1,12 @@
+schema_version: 3.31.0
+metadata:
+  name: maintenancereadinessplannerge390146himanshupathak
+  namespace: joule.ext
+  display_name: Maintenance Readiness Planner - GE390146 Himanshu Pathak
+  description: >-
+    Joule agent and skills that plan the maintenance backlog: ready vs. blocked
+    orders and a combined purchase list for missing materials.
+  version: 1.0.0
+system_aliases:
+  SbpaService:
+    destination: SAP_SBPA_API

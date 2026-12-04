@@ -1,0 +1,16 @@
+description: >-
+  List the material components and required quantities of one operation of a
+  maintenance order.
+target:
+  type: function
+  name: getOperationComponents
+response_context:
+  - value: operationComponents
+    description: Operation Components
+slots:
+  - name: operationId
+    description: Operation ID returned by GetOrderOperations
+visibility_condition:
+  objects:
+    - type: ias_attributes
+      attributes: []

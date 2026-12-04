@@ -1,0 +1,63 @@
+parameters: []
+action_groups:
+  - actions:
+      - type: api-request
+        method: POST
+        skip_preview_confirmation: true
+        async: true
+        system_alias: SbpaService
+        path: >-
+          internal/irpa/integration-gateway/v1/vendors/joule/skill-integration/v1/execute
+        headers:
+          Content-type: application/json
+        timeout: 15
+        body:
+          environmentId: $dev_edit
+          technicalDeploymentId: 00000000-00000000-00000000-00000000
+          longPollingTimeout: 14
+          artifactType: actiongroup.rest
+          artifactId: fe7ae843-2b0e-36cd-9252-807237b0bb6f
+          configuration:
+            actionIdentifier: get_A_ProductDescription
+            destination: mocked_S4_Products
+          inputs: {}
+        result_variable: _e51ab90f_1656_3c8d_ae9a_e4a938d44b58
+  - condition: _e51ab90f_1656_3c8d_ae9a_e4a938d44b58.status_code >= 400
+    actions:
+      - type: message
+        message:
+          type: illustrated_message
+          content:
+            illustration_name: ErrorScreen
+            title: An error occurred while processing your request.
+            subtitle: >-
+              <?'HTTP ' + _e51ab90f_1656_3c8d_ae9a_e4a938d44b58.status_code + '
+              - Please try again or contact your administrator.'?>
+  - actions:
+      - type: set-variables
+        scripting_type: spel
+        variables:
+          - name: _1c34a8d2_bb3d_3a50_a0e9_aecadc2fddbb
+            value: >-
+              <?_e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode >=
+              200 &&
+              _e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode <=
+              299?>
+          - name: _3c953b65_cdad_36b3_b1ee_4048ff249dc1
+            value: >-
+              <?_e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode >=
+              400 &&
+              _e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode <=
+              499?>
+          - name: _0dba8ac7_f347_35a1_9688_37951a758063
+            value: >-
+              <?!(_e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode
+              >= 200 &&
+              _e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode <=
+              299 ||
+              _e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode >=
+              400 &&
+              _e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output._statusCode <=
+              499)?>
+result:
+  products: <?_e51ab90f_1656_3c8d_ae9a_e4a938d44b58.body.output.result?>

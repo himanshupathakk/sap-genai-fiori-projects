@@ -1,0 +1,14 @@
+description: Show available, reserved and blocked stock levels of one material.
+target:
+  type: function
+  name: getMaterialStockLevels
+response_context:
+  - value: materialStockLevels
+    description: Material Stock Levels
+slots:
+  - name: materialId
+    description: Material ID returned by GetOperationComponents
+visibility_condition:
+  objects:
+    - type: ias_attributes
+      attributes: []

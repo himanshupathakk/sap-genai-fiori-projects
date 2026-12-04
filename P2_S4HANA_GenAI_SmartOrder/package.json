@@ -1,0 +1,32 @@
+{
+  "name": "smartorder-ai",
+  "version": "1.0.0",
+  "description": "Project 2 - Intelligent sales order intake: SAP S/4HANA sales order model + Generative AI (CAP)",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "demo": "node demo/server.js",
+    "test": "node test/rules.test.js"
+  },
+  "dependencies": {
+    "@sap/cds": "10.1.1"
+  },
+  "devDependencies": {
+    "@cap-js/sqlite": "3.1.1",
+    "@sap/cds-dk": "10.1.0"
+  },
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      }
+    }
+  }
+}

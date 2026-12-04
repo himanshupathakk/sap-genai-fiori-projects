@@ -1,0 +1,63 @@
+parameters: []
+action_groups:
+  - actions:
+      - type: api-request
+        method: POST
+        skip_preview_confirmation: true
+        async: true
+        system_alias: SbpaService
+        path: >-
+          internal/irpa/integration-gateway/v1/vendors/joule/skill-integration/v1/execute
+        headers:
+          Content-type: application/json
+        timeout: 15
+        body:
+          environmentId: $dev_edit
+          technicalDeploymentId: 00000000-00000000-00000000-00000000
+          longPollingTimeout: 14
+          artifactType: actiongroup.rest
+          artifactId: 4aec40a5-4113-3577-aafc-e672f2b0afaf
+          configuration:
+            actionIdentifier: get_MaintenanceOrder
+            destination: mocked_Fulfillment_agent
+          inputs: {}
+        result_variable: _74359aab_3232_3e87_8549_a899586512b3
+  - condition: _74359aab_3232_3e87_8549_a899586512b3.status_code >= 400
+    actions:
+      - type: message
+        message:
+          type: illustrated_message
+          content:
+            illustration_name: ErrorScreen
+            title: An error occurred while processing your request.
+            subtitle: >-
+              <?'HTTP ' + _74359aab_3232_3e87_8549_a899586512b3.status_code + '
+              - Please try again or contact your administrator.'?>
+  - actions:
+      - type: set-variables
+        scripting_type: spel
+        variables:
+          - name: _59bb9c73_f020_30be_bdf9_4e1220eae0b4
+            value: >-
+              <?_74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode >=
+              200 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              299?>
+          - name: _06fe9a9b_1740_38c9_ab12_d054396025dd
+            value: >-
+              <?_74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode >=
+              400 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              499?>
+          - name: _8e92e31c_0795_3183_adbf_70485a3eedd1
+            value: >-
+              <?!(_74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode
+              >= 200 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              299 ||
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode >=
+              400 &&
+              _74359aab_3232_3e87_8549_a899586512b3.body.output._statusCode <=
+              499)?>
+result:
+  maintenanceOrders: <?_74359aab_3232_3e87_8549_a899586512b3.body.output.result?>

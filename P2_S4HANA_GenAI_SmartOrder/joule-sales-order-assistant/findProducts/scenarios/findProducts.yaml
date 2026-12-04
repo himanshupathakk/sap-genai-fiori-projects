@@ -1,0 +1,14 @@
+description: >-
+  List SAP S/4HANA products with their product ID and description. Use it to
+  find the product ID when the user names a product, e.g. "Cruise Bike C900".
+target:
+  type: function
+  name: findProducts
+response_context:
+  - value: products
+    description: Products
+slots: []
+visibility_condition:
+  objects:
+    - type: ias_attributes
+      attributes: []

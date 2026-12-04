@@ -1,0 +1,16 @@
+description: >-
+  Show material master data such as description, unit and lead time for one
+  material.
+target:
+  type: function
+  name: getMaterialDetails
+response_context:
+  - value: materialDetails
+    description: Material Details
+slots:
+  - name: materialId
+    description: Material ID returned by GetOperationComponents
+visibility_condition:
+  objects:
+    - type: ias_attributes
+      attributes: []
